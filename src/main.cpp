@@ -13,7 +13,7 @@ scenePoint = edPos + edPoint * edScale
 edPoint = (scenePoint - edPos) / edScale
 edPos = scenePoint - edPoint * edScale     <-- position of m_objectLayer
 
-m_gameState.m_cameraPosition, m_gameState.m_cameraPosition2 - bottom left camera corner in editor coords
+m_gameState.m_cameraPosition, m_gameState.m_cameraPosition - bottom left camera corner in editor coords
 
 */
 
@@ -211,20 +211,20 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 
 	
 	$override
-	void processAreaEffects(gd::vector<EnterEffectInstance>* p0, GJAreaActionType p1, float p2, bool p3) {
+	void processAreaEffects(std::vector<EnterEffectInstance>* p0, GJAreaActionType p1, float p2, bool p3) {
 		auto f = m_fields.self();
 		if (f->m_enabled) {
 			auto oldZoom = m_gameState.m_cameraZoom;
 			auto oldAngle = m_gameState.m_cameraAngle;
-			auto oldPos2 = m_gameState.m_cameraPosition2;
+			auto oldPos2 = m_gameState.m_cameraPosition;
 			m_gameState.m_cameraZoom = f->m_originalValues.m_oldGameStateZoom;
 			m_gameState.m_cameraAngle = f->m_originalValues.m_oldGameStateCameraAngle;
-			m_gameState.m_cameraPosition2 = f->m_originalValues.m_oldGameStateCameraPos2;
+			m_gameState.m_cameraPosition = f->m_originalValues.m_oldGameStateCameraPos2;
 			// это нужно вызывать с ориг. значениями у m_cameraZoom, m_cameraAngle, m_cameraPosition2
 			GJBaseGameLayer::processAreaEffects(p0, p1, p2, p3);
 			m_gameState.m_cameraZoom = oldZoom;
 			m_gameState.m_cameraAngle = oldAngle;
-			m_gameState.m_cameraPosition2 = oldPos2;
+			m_gameState.m_cameraPosition = oldPos2;
 		} else {
 			GJBaseGameLayer::processAreaEffects(p0, p1, p2, p3);
 		}
@@ -232,10 +232,10 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 
 	// -------------------------- RobTop's camera bug fix --------------------------
 
-	void loadStartPosObject() {
+	void loadStartPosObject(StartPosObject* startPos) {
 		auto f = m_fields.self();
 		f->m_startposCameraFix.m_shouldInsertCameraUpdate = f->m_startposCameraFix.m_enableFix;
-		GJBaseGameLayer::loadStartPosObject();
+		GJBaseGameLayer::loadStartPosObject(startPos);
 		f->m_startposCameraFix.m_shouldInsertCameraUpdate = false;
 	}
 
@@ -302,7 +302,7 @@ class $modify(MyLevelEditorLayer, LevelEditorLayer) {
 
 			f->m_originalValues.m_oldGameStateZoom = m_gameState.m_cameraZoom;
 			f->m_originalValues.m_oldGameStateCameraAngle = m_gameState.m_cameraAngle;
-			f->m_originalValues.m_oldGameStateCameraPos2 = m_gameState.m_cameraPosition2;
+			f->m_originalValues.m_oldGameStateCameraPos2 = m_gameState.m_cameraPosition;
 
 			if (f->m_staticZoomEnabled) m_gameState.m_cameraZoom = f->m_staticZoom;
 			if (f->m_staticRotEnabled) m_gameState.m_cameraAngle = 0;
@@ -311,10 +311,10 @@ class $modify(MyLevelEditorLayer, LevelEditorLayer) {
 
 			if (f->m_staticCameraEnabled) {
 				auto winCenterInEditorScale = hws / m_gameState.m_cameraZoom;
-				m_gameState.m_cameraPosition2 = f->m_staticCenterPos - winCenterInEditorScale;
+				m_gameState.m_cameraPosition = f->m_staticCenterPos - winCenterInEditorScale;
 			} else {
 				auto diffInEditorCoords = hws * (1 / f->m_originalValues.m_oldGameStateZoom - 1 / m_gameState.m_cameraZoom);
-				m_gameState.m_cameraPosition2 = m_gameState.m_cameraPosition2 + diffInEditorCoords;
+				m_gameState.m_cameraPosition = m_gameState.m_cameraPosition + diffInEditorCoords;
 			}
 
 			// это нужно вызывать с моими значениями у m_cameraZoom, m_cameraAngle, m_cameraPosition2
@@ -322,7 +322,7 @@ class $modify(MyLevelEditorLayer, LevelEditorLayer) {
 
 			m_gameState.m_cameraZoom = f->m_originalValues.m_oldGameStateZoom;
 			m_gameState.m_cameraAngle = f->m_originalValues.m_oldGameStateCameraAngle;
-			m_gameState.m_cameraPosition2 = f->m_originalValues.m_oldGameStateCameraPos2;
+			m_gameState.m_cameraPosition = f->m_originalValues.m_oldGameStateCameraPos2;
 
 		} else {
 			LevelEditorLayer::updateVisibility(p0);
@@ -445,12 +445,11 @@ class $modify(MyEditorUI, EditorUI) {
 
 
 	$override
-	void scrollWheel(float y, float x) { 
+	bool scrollWheel(float y, float x) { 
 		auto f = reinterpret_cast<MyGJBaseGameLayer*>(m_editorLayer)->m_fields.self();
 
 		if (!f->m_enabled || m_editorLayer->m_playbackMode != PlaybackMode::Playing) {
-			EditorUI::scrollWheel(y, x);
-			return;
+			return EditorUI::scrollWheel(y, x);
 		}
 		
 		// Scroll during playtesting (used Better Edit code to be consistent)
@@ -487,6 +486,7 @@ class $modify(MyEditorUI, EditorUI) {
 				}
 			}
 		}
+		return true;
 	}
 };
 

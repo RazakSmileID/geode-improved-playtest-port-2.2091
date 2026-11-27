@@ -15,6 +15,13 @@ class $modify(MyPauseLayer, EditorPauseLayer) {
     bool init(LevelEditorLayer* p0) {
         if (!EditorPauseLayer::init(p0)) return false;
         auto menu = getChildByID("options-menu");
+        if (!menu) {
+            // ID menu bisa berubah di GD 2.2091 -> catat semua ID anak supaya mudah dicek
+            log::warn("EditorPauseLayer: 'options-menu' not found, using fallback position");
+            for (auto child : CCArrayExt<CCNode*>(getChildren())) {
+                log::warn("  child id: '{}'", child->getID());
+            }
+        }
         auto myMenu = CCMenu::create();
         myMenu->setID("togglers"_spr);
 
@@ -41,6 +48,14 @@ class $modify(MyPauseLayer, EditorPauseLayer) {
         btn->m_baseScale = 0.8;
         
         myMenu->setContentSize({120, 20});
+
+        if (!menu) {
+            // fallback: taruh langsung di pause layer (pojok kiri bawah)
+            myMenu->setPosition({10, 15});
+            this->addChild(myMenu, 10);
+            return true;
+        }
+
         menu->addChild(myMenu, -1);
         auto origBb = menu->boundingBox();
         menu->setContentHeight(menu->getContentHeight() + 30);

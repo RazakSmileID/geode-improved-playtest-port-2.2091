@@ -38,6 +38,7 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 		bool m_staticZoomEnabled{};
 		bool m_staticRotEnabled{};
 		bool m_debugDrawEnabled{};
+		float m_cullingMargin{1.f}; // >1 = objek di luar kamera baru hilang lebih jauh
 
 		// desired camera center position and zoom (in Editor coords)
 		CCPoint m_staticCenterPos{};
@@ -307,6 +308,9 @@ class $modify(MyLevelEditorLayer, LevelEditorLayer) {
 			if (f->m_staticZoomEnabled) m_gameState.m_cameraZoom = f->m_staticZoom;
 			if (f->m_staticRotEnabled) m_gameState.m_cameraAngle = 0;
 
+			// perlebar area tempat objek dianggap "terlihat" (zoom lebih kecil = area lebih luas)
+			if (f->m_cullingMargin > 1.f) m_gameState.m_cameraZoom /= f->m_cullingMargin;
+
 			auto hws = CCDirector::get()->getWinSize() / 2;
 
 			if (f->m_staticCameraEnabled) {
@@ -346,6 +350,7 @@ class $modify(MyLevelEditorLayer, LevelEditorLayer) {
 		f->m_staticZoom = zoom;
 
 		f->m_startposCameraFix.m_enableFix = Mod::get()->getSettingValue<bool>("fix-startpos-camera-bug");
+		f->m_cullingMargin = std::max(1.f, static_cast<float>(Mod::get()->getSettingValue<double>("culling-margin")));
 	}
 	
 	

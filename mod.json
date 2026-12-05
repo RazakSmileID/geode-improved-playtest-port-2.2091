@@ -11,24 +11,27 @@
 	"version": "v1.0.4",
 	"developer": "RaZooM",
 	"description": "Adds useful options to the playtest",
-
 	"links": {
 		"source": "https://github.com/RazoomGD/geode-improved-playtest",
 		"community": "https://discord.gg/wcWvtKHP8n"
 	},
-
 	"dependencies": {
 		"geode.node-ids": ">=1.22.0",
-		
 		"ninkaz.middle-click-panning": {
 			"version": ">=1.0.0",
 			"required": false,
-			"platforms": ["win", "mac"]
+			"platforms": [
+				"win",
+				"mac"
+			]
 		}
 	},
-
-	"tags": ["editor", "utility", "enhancement", "customization"],
-
+	"tags": [
+		"editor",
+		"utility",
+		"enhancement",
+		"customization"
+	],
 	"settings": {
 		"fix-startpos-camera-bug": {
 			"name": "Fix startpos camera bug",
@@ -36,9 +39,20 @@
 			"type": "bool",
 			"default": true
 		},
-
-		"Keybinds": {"type": "title"},
-
+		"culling-margin": {
+			"name": "Despawn margin",
+			"description": "Objects outside the camera normally <cr>despawn</c> during playtest. Increase this to keep objects visible farther outside the camera area. <cy>1</c> = vanilla. Higher values may <cr>lag</c> on big levels.",
+			"type": "float",
+			"default": 1.0,
+			"min": 1.0,
+			"max": 6.0,
+			"control": {
+				"slider": true
+			}
+		},
+		"Keybinds": {
+			"type": "title"
+		},
 		"open-popup": {
 			"type": "keybind",
 			"default": "F10",

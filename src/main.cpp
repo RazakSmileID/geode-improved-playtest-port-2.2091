@@ -13,7 +13,7 @@ scenePoint = edPos + edPoint * edScale
 edPoint = (scenePoint - edPos) / edScale
 edPos = scenePoint - edPoint * edScale     <-- position of m_objectLayer
 
-m_gameState.m_cameraPosition, m_gameState.m_cameraPosition - bottom left camera corner in editor coords
+m_gameState.m_cameraPosition, m_gameState.m_cameraLastPosition - bottom left camera corner in editor coords
 
 */
 
@@ -217,15 +217,15 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 		if (f->m_enabled) {
 			auto oldZoom = m_gameState.m_cameraZoom;
 			auto oldAngle = m_gameState.m_cameraAngle;
-			auto oldPos2 = m_gameState.m_cameraPosition;
+			auto oldPos2 = m_gameState.m_cameraLastPosition;
 			m_gameState.m_cameraZoom = f->m_originalValues.m_oldGameStateZoom;
 			m_gameState.m_cameraAngle = f->m_originalValues.m_oldGameStateCameraAngle;
-			m_gameState.m_cameraPosition = f->m_originalValues.m_oldGameStateCameraPos2;
+			m_gameState.m_cameraLastPosition = f->m_originalValues.m_oldGameStateCameraPos2;
 			// это нужно вызывать с ориг. значениями у m_cameraZoom, m_cameraAngle, m_cameraPosition2
 			GJBaseGameLayer::processAreaEffects(p0, p1, p2, p3);
 			m_gameState.m_cameraZoom = oldZoom;
 			m_gameState.m_cameraAngle = oldAngle;
-			m_gameState.m_cameraPosition = oldPos2;
+			m_gameState.m_cameraLastPosition = oldPos2;
 		} else {
 			GJBaseGameLayer::processAreaEffects(p0, p1, p2, p3);
 		}
@@ -303,7 +303,7 @@ class $modify(MyLevelEditorLayer, LevelEditorLayer) {
 
 			f->m_originalValues.m_oldGameStateZoom = m_gameState.m_cameraZoom;
 			f->m_originalValues.m_oldGameStateCameraAngle = m_gameState.m_cameraAngle;
-			f->m_originalValues.m_oldGameStateCameraPos2 = m_gameState.m_cameraPosition;
+			f->m_originalValues.m_oldGameStateCameraPos2 = m_gameState.m_cameraLastPosition;
 
 			if (f->m_staticZoomEnabled) m_gameState.m_cameraZoom = f->m_staticZoom;
 			if (f->m_staticRotEnabled) m_gameState.m_cameraAngle = 0;
@@ -315,10 +315,10 @@ class $modify(MyLevelEditorLayer, LevelEditorLayer) {
 
 			if (f->m_staticCameraEnabled) {
 				auto winCenterInEditorScale = hws / m_gameState.m_cameraZoom;
-				m_gameState.m_cameraPosition = f->m_staticCenterPos - winCenterInEditorScale;
+				m_gameState.m_cameraLastPosition = f->m_staticCenterPos - winCenterInEditorScale;
 			} else {
 				auto diffInEditorCoords = hws * (1 / f->m_originalValues.m_oldGameStateZoom - 1 / m_gameState.m_cameraZoom);
-				m_gameState.m_cameraPosition = m_gameState.m_cameraPosition + diffInEditorCoords;
+				m_gameState.m_cameraLastPosition = m_gameState.m_cameraLastPosition + diffInEditorCoords;
 			}
 
 			// это нужно вызывать с моими значениями у m_cameraZoom, m_cameraAngle, m_cameraPosition2
@@ -326,7 +326,7 @@ class $modify(MyLevelEditorLayer, LevelEditorLayer) {
 
 			m_gameState.m_cameraZoom = f->m_originalValues.m_oldGameStateZoom;
 			m_gameState.m_cameraAngle = f->m_originalValues.m_oldGameStateCameraAngle;
-			m_gameState.m_cameraPosition = f->m_originalValues.m_oldGameStateCameraPos2;
+			m_gameState.m_cameraLastPosition = f->m_originalValues.m_oldGameStateCameraPos2;
 
 		} else {
 			LevelEditorLayer::updateVisibility(p0);
